@@ -1,27 +1,36 @@
-import { Routes, Route } from "react-router-dom";
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import Perfil from "./pages/Perfil";
-import NotFound from "./pages/NotFound";
+import { Routes, Route } from 'react-router-dom';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Catalogo from './pages/Catalogo';
+import MisPrestamos from './pages/MisPrestamos';
+import NotFound from './pages/NotFound';
+import ProtectedRoute from './components/ProtectedRoute';
 
-function App(){
-
-    return(
-      <Routes>
-        {/*path: Ruta de la pagina que se va a mostrar*/}
-        {/*element: Componente que se va a mostrar*/}
-        <Route path="/" element={<Login/>}/>
-        {/* Actividad
-        Crear 3 rutas nuevas:
-        1. Dashboard
-        2. Perfil
-        3. Pagina Not Found*/}
-        <Route path="/Dashboard" element={<Dashboard/>}/>
-        <Route path="/Perfil" element={<Perfil/>}/>
-        <Route path="*" element={<NotFound/>}/>
-      </Routes> 
-
-    )
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Login />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/registro" element={<Register />} />
+      <Route
+        path="/catalogo"
+        element={
+          <ProtectedRoute>
+            <Catalogo />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/mis-prestamos"
+        element={
+          <ProtectedRoute>
+            <MisPrestamos />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
 }
 
 export default App;
