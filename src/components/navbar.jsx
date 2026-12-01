@@ -20,18 +20,30 @@ function Navbar() {
         </div>
 
         <nav className="navbar-links">
-          <NavLink
-            to="/catalogo"
-            className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
-          >
-            Catálogo
-          </NavLink>
-          <NavLink
-            to="/mis-prestamos"
-            className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
-          >
-            Mis Préstamos
-          </NavLink>
+          {/* Si es ADMIN solo ve Panel Admin; si es USER ve Catálogo y Mis Préstamos */}
+          {user.rol === 'ADMIN' ? (
+            <NavLink
+              to="/admin"
+              className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
+            >
+              Panel Admin
+            </NavLink>
+          ) : (
+            <>
+              <NavLink
+                to="/catalogo"
+                className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
+              >
+                Catálogo
+              </NavLink>
+              <NavLink
+                to="/mis-prestamos"
+                className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
+              >
+                Mis Préstamos
+              </NavLink>
+            </>
+          )}
         </nav>
       </div>
 

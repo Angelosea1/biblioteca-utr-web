@@ -81,3 +81,56 @@ export async function getMyLoans() {
   const data = await apiFetch('/api/loans/books');
   return Array.isArray(data) ? data : data.loans || data.data || [];
 }
+
+// ============================================================
+// ENDPOINTS EXCLUSIVOS DE ADMINISTRADOR (Rol: ADMIN)
+// ============================================================
+
+// Registrar un libro nuevo en el catálogo (POST /api/books)
+export function createBook({ isbn, titulo, autor, categoria, stockTotal }) {
+  return apiFetch('/api/books', {
+    method: 'POST',
+    body: JSON.stringify({
+      isbn,
+      titulo,
+      autor,
+      categoria,
+      stockTotal: Number(stockTotal)
+    })
+  });
+}
+
+// Actualizar datos o stock de un libro existente (PUT /api/books/:id)
+export function updateBook(id, { titulo, autor, categoria, stockTotal }) {
+  return apiFetch(`/api/books/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      titulo,
+      autor,
+      categoria,
+      stockTotal: Number(stockTotal)
+    })
+  });
+}
+
+// Registrar la devolución de un préstamo activo (PATCH /api/loans/books/:id/return)
+export function returnLoan(loanId, observaciones = '') {
+  return apiFetch(`/api/loans/books/${loanId}/return`, {
+    method: 'PATCH',
+    body: JSON.stringify({ observaciones })
+  });
+}
+
+// Obtener la lista de todos los usuarios del equipo (GET /api/users)
+export async function getUsers() {
+  const data = await apiFetch('/api/users');
+  return Array.isArray(data) ? data : data.users || data.data || [];
+}
+
+// Cambiar el rol de un usuario entre USER y ADMIN (PATCH /api/users/:id/role)
+export function updateUserRole(userId, rol) {
+  return apiFetch(`/api/users/${userId}/role`, {
+    method: 'PATCH',
+    body: JSON.stringify({ rol })
+  });
+}

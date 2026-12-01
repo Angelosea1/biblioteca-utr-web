@@ -12,7 +12,8 @@ function Login() {
 
   useEffect(() => {
     if (localStorage.getItem('token')) {
-      navigate('/catalogo');
+      const savedUser = JSON.parse(localStorage.getItem('user') || '{}');
+      navigate(savedUser.rol === 'ADMIN' ? '/admin' : '/catalogo');
     }
   }, [navigate]);
 
@@ -44,7 +45,7 @@ function Login() {
       const data = await loginRequest(formData);
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
-      navigate('/catalogo');
+      navigate(data.user?.rol === 'ADMIN' ? '/admin' : '/catalogo');
     } catch (err) {
       setApiError(err.message || 'Error al iniciar sesión.');
     } finally {
