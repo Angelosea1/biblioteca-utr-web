@@ -33,7 +33,10 @@ export async function apiFetch(endpoint, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.message || `Error HTTP ${response.status}`);
+    const detail = Array.isArray(data.errors) && data.errors.length > 0
+      ? data.errors.map((e) => e.mensaje || e.message).filter(Boolean).join('. ')
+      : '';
+    throw new Error(detail || data.message || `Error HTTP ${response.status}`);
   }
 
   return data;
