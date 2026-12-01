@@ -1,100 +1,113 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { loginRequest } from '../services/api';
+import logoUtr from '../assets/logo-utr.png';
 
-const Login = () => {
+function Login() {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    nombre: '',
-    matricula: '',
-    carrera: 'Ingeniería en Desarrollo y Gestión de Software'
-  });
+  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState({});
+  const [apiError, setApiError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  // Redirigir al dashboard si la sesión ya existe
   useEffect(() => {
-    const sesionExistente = sessionStorage.getItem('sesion_estadia');
-    if (sesionExistente) {
-      navigate('/dasboard')
+    if (localStorage.getItem('token')) {
+      const savedUser = JSON.parse(localStorage.getItem('user') || '{}');
+      navigate(savedUser.rol === 'ADMIN' ? '/admin' : '/catalogo');
     }
-
-  }, []);
+  }, [navigate]);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+    setApiError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.nombre || !formData.matricula) {
-      alert('Por favor complete los campos obligatorios');
+
+    const newErrors = {};
+    if (!formData.email.trim()) newErrors.email = 'Este campo es obligatorio';
+    if (!formData.password.trim()) newErrors.password = 'Este campo es obligatorio';
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
 
-    const payload = {
-      ...formData,
-      proyecto: '',
-      empresa: '',
-      fechaIngreso: new Date().toLocaleTimeString()
-    };
-    console.log(payload)
-    sessionStorage.setItem('sesion-estadia', JSON.stringify(usuario));
-    navigate('/dashboard')
+    setLoading(true);
+    setApiError('');
 
+    try {
+      const data = await loginRequest(formData);
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      navigate(data.user?.rol === 'ADMIN' ? '/admin' : '/catalogo');
+    } catch (err) {
+      setApiError(err.message || 'Error al iniciar sesión.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div style={styles.container}>
-      <form onSubmit={handleSubmit} style={styles.card}>
-        <h2 style={styles.title}>Acceso a Estadías UTR</h2>
-        <div style={styles.group}>
-          <label>Nombre Completo:</label>
-          <input 
-            type="text" 
-            name="nombre" 
-            value={formData.nombre} 
-            onChange={handleChange} 
-            style={styles.input}
-            placeholder="Ej. Juan Pérez"
-            required 
-          />
+    <div className="auth-split">
+      <div className="auth-form-side">
+        <form onSubmit={handleSubmit} className="auth-card" noValidate>
+          <h1>Iniciar sesión</h1>
+
+          {apiError && <div className="alert-error">{apiError}</div>}
+
+          <div className="form-group">
+            <label htmlFor="email" className="form-label">Correo electrónico</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="ejemplo@utr.edu.mx"
+              className={`form-input${errors.email ? ' form-input--error' : ''}`}
+            />
+            {errors.email && <span className="field-error">{errors.email}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="password" className="form-label">Contraseña</label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="••••••••"
+              className={`form-input${errors.password ? ' form-input--error' : ''}`}
+            />
+            {errors.password && <span className="field-error">{errors.password}</span>}
+          </div>
+
+          <button type="submit" className="btn btn--primary btn--full" disabled={loading}>
+            {loading ? 'Ingresando...' : 'Iniciar sesión'}
+          </button>
+
+          <p className="auth-footer">
+            ¿No tienes cuenta?{' '}
+            <Link to="/registro" className="auth-link">Regístrate</Link>
+          </p>
+        </form>
+      </div>
+
+      <div className="auth-brand-side">
+        <div className="brand-lockup">
+          <img src={logoUtr} alt="Logo UTR" className="brand-logo" />
+          <span className="brand-title">BIBLIOTECA UTR</span>
         </div>
-        <div style={styles.group}>
-          <label>Matrícula:</label>
-          <input 
-            type="text" 
-            name="matricula" 
-            value={formData.matricula} 
-            onChange={handleChange} 
-            style={styles.input}
-            placeholder="Ej. 21000123"
-            required 
-          />
-        </div>
-        <div style={styles.group}>
-          <label>Carrera:</label>
-          <input 
-            type="text" 
-            name="carrera" 
-            value={formData.carrera} 
-            disabled 
-            style={{ ...styles.input, backgroundColor: '#f1f5f9' }} 
-          />
-        </div>
-        <button type="submit" style={styles.button}>Iniciar Sesión</button>
-      </form>
+      </div>
     </div>
   );
 }
-
-const styles = {
-  container: { display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' },
-  card: { background: '#fff', padding: '2rem', borderRadius: '8px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)', width: '100%', maxWidth: '400px' },
-  title: { marginBottom: '1.5rem', textAlign: 'center', color: '#1e293b' },
-  group: { marginBottom: '1rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' },
-  input: { padding: '0.6rem', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '0.9rem' },
-  button: { width: '100%', padding: '0.75rem', background: '#0284c7', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', marginTop: '1rem' }
-};
 
 export default Login;
