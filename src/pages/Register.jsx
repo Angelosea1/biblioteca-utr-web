@@ -32,7 +32,11 @@ function Register() {
     if (!formData.nombre.trim()) newErrors.nombre = 'Campo obligatorio';
     if (!formData.matricula.trim()) newErrors.matricula = 'Campo obligatorio';
     if (!formData.email.trim()) newErrors.email = 'Campo obligatorio';
-    if (!formData.password.trim()) newErrors.password = 'Campo obligatorio';
+    if (!formData.password.trim()) {
+      newErrors.password = 'Campo obligatorio';
+    } else if (formData.password.length < 6) {
+      newErrors.password = 'Mínimo 6 caracteres';
+    }
     if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Las contraseñas no coinciden';
     }
